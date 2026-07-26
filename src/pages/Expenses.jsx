@@ -1,16 +1,9 @@
 import { useEffect, useState } from 'react'
+import { toast } from 'sonner'
 import { useAuth } from '../contexts/AuthContext'
 import { supabase } from '../lib/supabase'
 import AppHeader from '../components/AppHeader'
-import {
-  TrendingDown,
-  Pencil,
-  Trash2,
-  RefreshCw,
-  AlertCircle,
-  CheckCircle2,
-  X,
-} from 'lucide-react'
+import { TrendingDown, Pencil, Trash2, RefreshCw, X } from 'lucide-react'
 
 const emptyForm = () => ({
   title: '',
@@ -25,8 +18,6 @@ export default function Expenses() {
 
   const [loading, setLoading] = useState(false)
   const [fetching, setFetching] = useState(true)
-  const [message, setMessage] = useState('')
-  const [errorMessage, setErrorMessage] = useState('')
   const [expenses, setExpenses] = useState([])
   const [editingExpenseId, setEditingExpenseId] = useState(null)
   const [form, setForm] = useState(emptyForm())
@@ -52,8 +43,6 @@ export default function Expenses() {
   async function handleSubmit(e) {
     e.preventDefault()
     setLoading(true)
-    setMessage('')
-    setErrorMessage('')
     try {
       let error
       if (editingExpenseId) {
@@ -81,12 +70,12 @@ export default function Expenses() {
         error = insertError
       }
       if (error) throw error
-      setMessage(editingExpenseId ? 'Expense updated.' : 'Expense added.')
+      toast.success(editingExpenseId ? 'Expense updated.' : 'Expense added.')
       setEditingExpenseId(null)
       await fetchExpenses()
       setForm(emptyForm())
     } catch (error) {
-      setErrorMessage(error.message)
+      toast.error(error.message)
     } finally {
       setLoading(false)
     }
@@ -106,15 +95,13 @@ export default function Expenses() {
 
   async function handleDeleteExpense(id) {
     if (!window.confirm('এই expense delete করতে চান?')) return
-    setErrorMessage('')
-    setMessage('')
     try {
       const { error } = await supabase.from('expenses').delete().eq('id', id)
       if (error) throw error
-      setMessage('Expense deleted.')
+      toast.success('Expense deleted.')
       await fetchExpenses()
     } catch (error) {
-      setErrorMessage(error.message)
+      toast.error(error.message)
     }
   }
 
@@ -144,17 +131,6 @@ export default function Expenses() {
             <h2 className="mb-4 text-base font-semibold text-slate-900">
               {editingExpenseId ? 'Edit expense' : 'Add expense'}
             </h2>
-
-            {message && (
-              <div className="mb-4 flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-sm text-emerald-700">
-                <CheckCircle2 size={16} /> {message}
-              </div>
-            )}
-            {errorMessage && (
-              <div className="mb-4 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-600">
-                <AlertCircle size={16} /> {errorMessage}
-              </div>
-            )}
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>

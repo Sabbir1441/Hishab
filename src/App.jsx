@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes, Link } from 'react-router-dom'
 import { useEffect, useState } from 'react'
+import { Toaster } from 'sonner'
 import {
   Bar,
   BarChart,
@@ -239,6 +240,7 @@ function RecentList({ title, subtitle, to, items, dateKey, tone, empty }) {
 export default function App() {
   return (
     <BrowserRouter>
+      <Toaster richColors position="top-right" toastOptions={{ style: { borderRadius: '10px' } }} />
       <Routes>
         <Route path="/" element={<Navigate to="/dashboard" replace />} />
         <Route path="/login" element={<Login />} />

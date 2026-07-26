@@ -1,16 +1,9 @@
 import { useEffect, useState } from 'react'
+import { toast } from 'sonner'
 import { useAuth } from '../contexts/AuthContext'
 import { supabase } from '../lib/supabase'
 import AppHeader from '../components/AppHeader'
-import {
-  TrendingUp,
-  Pencil,
-  Trash2,
-  RefreshCw,
-  AlertCircle,
-  CheckCircle2,
-  X,
-} from 'lucide-react'
+import { TrendingUp, Pencil, Trash2, RefreshCw, X } from 'lucide-react'
 
 const emptyForm = () => ({
   title: '',
@@ -24,8 +17,6 @@ export default function Income() {
   const { user } = useAuth()
 
   const [loading, setLoading] = useState(false)
-  const [message, setMessage] = useState('')
-  const [errorMessage, setErrorMessage] = useState('')
   const [incomes, setIncomes] = useState([])
   const [fetching, setFetching] = useState(true)
   const [editingIncomeId, setEditingIncomeId] = useState(null)
@@ -52,8 +43,6 @@ export default function Income() {
   async function handleSubmit(e) {
     e.preventDefault()
     setLoading(true)
-    setMessage('')
-    setErrorMessage('')
     try {
       let error
       if (editingIncomeId) {
@@ -81,12 +70,12 @@ export default function Income() {
         error = insertError
       }
       if (error) throw error
-      setMessage(editingIncomeId ? 'Income updated.' : 'Income added.')
+      toast.success(editingIncomeId ? 'Income updated.' : 'Income added.')
       setEditingIncomeId(null)
       await fetchIncomes()
       setForm(emptyForm())
     } catch (error) {
-      setErrorMessage(error.message)
+      toast.error(error.message)
     } finally {
       setLoading(false)
     }
@@ -106,15 +95,13 @@ export default function Income() {
 
   async function handleDeleteIncome(id) {
     if (!window.confirm('এই income delete করতে চান?')) return
-    setErrorMessage('')
-    setMessage('')
     try {
       const { error } = await supabase.from('incomes').delete().eq('id', id)
       if (error) throw error
-      setMessage('Income deleted.')
+      toast.success('Income deleted.')
       await fetchIncomes()
     } catch (error) {
-      setErrorMessage(error.message)
+      toast.error(error.message)
     }
   }
 
@@ -144,17 +131,6 @@ export default function Income() {
             <h2 className="mb-4 text-base font-semibold text-slate-900">
               {editingIncomeId ? 'Edit income' : 'Add income'}
             </h2>
-
-            {message && (
-              <div className="mb-4 flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-sm text-emerald-700">
-                <CheckCircle2 size={16} /> {message}
-              </div>
-            )}
-            {errorMessage && (
-              <div className="mb-4 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-600">
-                <AlertCircle size={16} /> {errorMessage}
-              </div>
-            )}
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
