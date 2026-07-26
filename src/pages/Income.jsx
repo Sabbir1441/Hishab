@@ -2,50 +2,51 @@ import { useEffect, useState } from 'react'
 import { useAuth } from '../contexts/AuthContext'
 import { supabase } from '../lib/supabase'
 import AppHeader from '../components/AppHeader'
+import {
+  TrendingUp,
+  Pencil,
+  Trash2,
+  RefreshCw,
+  AlertCircle,
+  CheckCircle2,
+  X,
+} from 'lucide-react'
+
+const emptyForm = () => ({
+  title: '',
+  amount: '',
+  income_date: new Date().toISOString().slice(0, 10),
+  payment_method: 'Cash',
+  note: '',
+})
 
 export default function Income() {
   const { user } = useAuth()
 
   const [loading, setLoading] = useState(false)
-const [message, setMessage] = useState('')
-const [errorMessage, setErrorMessage] = useState('')
-const [incomes, setIncomes] = useState([])
-const [fetching, setFetching] = useState(true)
-const [editingIncomeId, setEditingIncomeId] = useState(null)
-
-  const [form, setForm] = useState({
-    title: '',
-    amount: '',
-    income_date: new Date().toISOString().slice(0, 10),
-    payment_method: 'Cash',
-    note: '',
-  })
-
+  const [message, setMessage] = useState('')
+  const [errorMessage, setErrorMessage] = useState('')
+  const [incomes, setIncomes] = useState([])
+  const [fetching, setFetching] = useState(true)
+  const [editingIncomeId, setEditingIncomeId] = useState(null)
+  const [form, setForm] = useState(emptyForm())
 
   async function fetchIncomes() {
     setFetching(true)
-  
     const { data, error } = await supabase
       .from('incomes')
       .select('*')
       .order('income_date', { ascending: false })
-  
-    if (!error) {
-      setIncomes(data || [])
-    }
-  
+    if (!error) setIncomes(data || [])
     setFetching(false)
   }
-  
+
   useEffect(() => {
     fetchIncomes()
   }, [])
 
   function handleChange(e) {
-    setForm({
-      ...form,
-      [e.target.name]: e.target.value,
-    })
+    setForm({ ...form, [e.target.name]: e.target.value })
   }
 
   async function handleSubmit(e) {
@@ -53,51 +54,37 @@ const [editingIncomeId, setEditingIncomeId] = useState(null)
     setLoading(true)
     setMessage('')
     setErrorMessage('')
-
     try {
-        let error
-
-        if (editingIncomeId) {
-          const { error: updateError } = await supabase
-            .from('incomes')
-            .update({
-              title: form.title,
-              amount: Number(form.amount),
-              income_date: form.income_date,
-              payment_method: form.payment_method,
-              note: form.note,
-              updated_at: new Date().toISOString(),
-            })
-            .eq('id', editingIncomeId)
-        
-          error = updateError
-        } else {
-          const { error: insertError } = await supabase.from('incomes').insert({
-            user_id: user.id,
+      let error
+      if (editingIncomeId) {
+        const { error: updateError } = await supabase
+          .from('incomes')
+          .update({
             title: form.title,
             amount: Number(form.amount),
             income_date: form.income_date,
             payment_method: form.payment_method,
             note: form.note,
+            updated_at: new Date().toISOString(),
           })
-        
-          error = insertError
-        }
-        
-        if (error) throw error
-        
-        setMessage(editingIncomeId ? 'Income successfully updated.' : 'Income successfully added.')
-        setEditingIncomeId(null)
-
+          .eq('id', editingIncomeId)
+        error = updateError
+      } else {
+        const { error: insertError } = await supabase.from('incomes').insert({
+          user_id: user.id,
+          title: form.title,
+          amount: Number(form.amount),
+          income_date: form.income_date,
+          payment_method: form.payment_method,
+          note: form.note,
+        })
+        error = insertError
+      }
+      if (error) throw error
+      setMessage(editingIncomeId ? 'Income updated.' : 'Income added.')
+      setEditingIncomeId(null)
       await fetchIncomes()
-
-      setForm({
-        title: '',
-        amount: '',
-        income_date: new Date().toISOString().slice(0, 10),
-        payment_method: 'Cash',
-        note: '',
-      })
+      setForm(emptyForm())
     } catch (error) {
       setErrorMessage(error.message)
     } finally {
@@ -107,7 +94,6 @@ const [editingIncomeId, setEditingIncomeId] = useState(null)
 
   function handleEditIncome(income) {
     setEditingIncomeId(income.id)
-  
     setForm({
       title: income.title,
       amount: income.amount,
@@ -115,256 +101,151 @@ const [editingIncomeId, setEditingIncomeId] = useState(null)
       payment_method: income.payment_method || 'Cash',
       note: income.note || '',
     })
-  
-    window.scrollTo({
-      top: 0,
-      behavior: 'smooth',
-    })
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   async function handleDeleteIncome(id) {
-    const confirmDelete = window.confirm('আপনি কি নিশ্চিতভাবে এই income delete করতে চান?')
-  
-    if (!confirmDelete) return
-  
+    if (!window.confirm('এই income delete করতে চান?')) return
     setErrorMessage('')
     setMessage('')
-  
     try {
-      const { error } = await supabase
-        .from('incomes')
-        .delete()
-        .eq('id', id)
-  
+      const { error } = await supabase.from('incomes').delete().eq('id', id)
       if (error) throw error
-  
-      setMessage('Income successfully deleted.')
+      setMessage('Income deleted.')
       await fetchIncomes()
     } catch (error) {
       setErrorMessage(error.message)
     }
   }
 
+  function cancelEdit() {
+    setEditingIncomeId(null)
+    setForm(emptyForm())
+  }
+
   return (
-    <div className="min-h-screen bg-slate-100">
-    <AppHeader />
+    <div className="min-h-screen bg-[var(--bg)]">
+      <AppHeader />
 
-    <main className="p-4 md:p-6">
-      <div className="mx-auto max-w-4xl">
-        <div className="mb-6 rounded-[32px] bg-slate-950 p-6 text-white shadow-xl md:p-8">
-          <p className="text-sm font-bold text-emerald-300">Income Management</p>
-          <h1 className="mt-3 text-3xl font-black md:text-5xl">
-            Income Add করুন
-          </h1>
-          <p className="mt-3 text-slate-300">
-            আপনার business বা personal income এখানে save করুন।
-          </p>
+      <main className="mx-auto max-w-5xl px-4 py-6 md:px-6">
+        <div className="mb-6 flex items-center gap-3">
+          <span className="grid h-10 w-10 place-items-center rounded-lg bg-emerald-50 text-emerald-600">
+            <TrendingUp size={20} />
+          </span>
+          <div>
+            <h1 className="text-xl font-bold tracking-tight text-slate-900">Income</h1>
+            <p className="text-sm text-slate-500">আয় যোগ করুন ও দেখুন</p>
+          </div>
         </div>
 
-        <div className="rounded-[32px] border border-slate-200 bg-white p-6 shadow-sm md:p-8">
-          {message && (
-            <div className="mb-5 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-700">
-              {message}
-            </div>
-          )}
+        <div className="grid gap-6 lg:grid-cols-[380px_1fr]">
+          {/* Form */}
+          <div className="card h-fit">
+            <h2 className="mb-4 text-base font-semibold text-slate-900">
+              {editingIncomeId ? 'Edit income' : 'Add income'}
+            </h2>
 
-          {errorMessage && (
-            <div className="mb-5 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-bold text-red-600">
-              {errorMessage}
-            </div>
-          )}
+            {message && (
+              <div className="mb-4 flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-sm text-emerald-700">
+                <CheckCircle2 size={16} /> {message}
+              </div>
+            )}
+            {errorMessage && (
+              <div className="mb-4 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-600">
+                <AlertCircle size={16} /> {errorMessage}
+              </div>
+            )}
 
-          <form onSubmit={handleSubmit} className="grid gap-5">
-            <div>
-              <label className="text-sm font-black text-slate-700">
-                Income Title
-              </label>
-              <input
-                name="title"
-                type="text"
-                required
-                value={form.title}
-                onChange={handleChange}
-                placeholder="যেমন: Product Sale"
-                className="mt-2 w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none transition focus:border-slate-950"
-              />
-            </div>
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <label className="field-label">Title</label>
+                <input name="title" type="text" required value={form.title} onChange={handleChange} placeholder="যেমন: Product Sale" className="input" />
+              </div>
+              <div>
+                <label className="field-label">Amount (৳)</label>
+                <input name="amount" type="number" required min="0" value={form.amount} onChange={handleChange} placeholder="5000" className="input" />
+              </div>
+              <div>
+                <label className="field-label">Date</label>
+                <input name="income_date" type="date" required value={form.income_date} onChange={handleChange} className="input" />
+              </div>
+              <div>
+                <label className="field-label">Payment method</label>
+                <select name="payment_method" value={form.payment_method} onChange={handleChange} className="input">
+                  <option value="Cash">Cash</option>
+                  <option value="bKash">bKash</option>
+                  <option value="Nagad">Nagad</option>
+                  <option value="Bank">Bank</option>
+                  <option value="Card">Card</option>
+                </select>
+              </div>
+              <div>
+                <label className="field-label">Note <span className="text-slate-400">(optional)</span></label>
+                <textarea name="note" rows="3" value={form.note} onChange={handleChange} placeholder="Extra note..." className="input resize-none" />
+              </div>
 
-            <div>
-              <label className="text-sm font-black text-slate-700">
-                Amount
-              </label>
-              <input
-                name="amount"
-                type="number"
-                required
-                min="0"
-                value={form.amount}
-                onChange={handleChange}
-                placeholder="যেমন: 5000"
-                className="mt-2 w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none transition focus:border-slate-950"
-              />
-            </div>
+              <div className="flex gap-2 pt-1">
+                <button disabled={loading} className="btn-primary flex-1">
+                  {loading ? 'Saving...' : editingIncomeId ? 'Update' : 'Save income'}
+                </button>
+                {editingIncomeId && (
+                  <button type="button" onClick={cancelEdit} className="btn-secondary">
+                    <X size={16} /> Cancel
+                  </button>
+                )}
+              </div>
+            </form>
+          </div>
 
-            <div>
-              <label className="text-sm font-black text-slate-700">
-                Date
-              </label>
-              <input
-                name="income_date"
-                type="date"
-                required
-                value={form.income_date}
-                onChange={handleChange}
-                className="mt-2 w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none transition focus:border-slate-950"
-              />
-            </div>
-
-            <div>
-              <label className="text-sm font-black text-slate-700">
-                Payment Method
-              </label>
-              <select
-                name="payment_method"
-                value={form.payment_method}
-                onChange={handleChange}
-                className="mt-2 w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none transition focus:border-slate-950"
-              >
-                <option value="Cash">Cash</option>
-                <option value="bKash">bKash</option>
-                <option value="Nagad">Nagad</option>
-                <option value="Bank">Bank</option>
-                <option value="Card">Card</option>
-              </select>
+          {/* List */}
+          <div className="card">
+            <div className="mb-4 flex items-center justify-between">
+              <div>
+                <h2 className="text-base font-semibold text-slate-900">Saved income</h2>
+                <p className="text-xs text-slate-500">{incomes.length} টি income</p>
+              </div>
+              <button onClick={fetchIncomes} type="button" className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-50">
+                <RefreshCw size={14} /> Refresh
+              </button>
             </div>
 
-            <div>
-              <label className="text-sm font-black text-slate-700">
-                Note
-              </label>
-              <textarea
-                name="note"
-                rows="4"
-                value={form.note}
-                onChange={handleChange}
-                placeholder="Extra note লিখুন"
-                className="mt-2 w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none transition focus:border-slate-950"
-              />
-            </div>
-
-            <button
-              disabled={loading}
-              className="rounded-2xl bg-slate-950 px-6 py-4 font-black text-white transition hover:-translate-y-0.5 hover:bg-slate-800 disabled:opacity-60"
-            >
-              {loading ? 'Saving...' : editingIncomeId ? 'Update Income' : 'Save Income'}
-            </button>
-            {editingIncomeId && (
-  <button
-    type="button"
-    onClick={() => {
-      setEditingIncomeId(null)
-      setForm({
-        title: '',
-        amount: '',
-        income_date: new Date().toISOString().slice(0, 10),
-        payment_method: 'Cash',
-        note: '',
-      })
-    }}
-    className="rounded-2xl border border-slate-200 px-6 py-4 font-black text-slate-700 transition hover:bg-slate-100"
-  >
-    Cancel Edit
-  </button>
-)}
-          </form>
-          <div className="mt-8 border-t border-slate-200 pt-8">
-  <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-    <div>
-      <h2 className="text-2xl font-black text-slate-950">
-        Saved Income
-      </h2>
-      <p className="text-sm text-slate-500">
-        আপনার add করা income list
-      </p>
-    </div>
-
-    <button
-      onClick={fetchIncomes}
-      type="button"
-      className="rounded-2xl border border-slate-200 px-4 py-2 text-sm font-bold text-slate-700 transition hover:bg-slate-100"
-    >
-      Refresh
-    </button>
-  </div>
-
-  {fetching ? (
-    <div className="rounded-2xl bg-slate-50 p-5 text-slate-500">
-      Loading incomes...
-    </div>
-  ) : incomes.length === 0 ? (
-    <div className="rounded-2xl bg-slate-50 p-5 text-slate-500">
-      এখনো কোনো income add করা হয়নি।
-    </div>
-  ) : (
-    <div className="overflow-hidden rounded-3xl border border-slate-200">
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[720px] text-left">
-          <thead className="bg-slate-50">
-            <tr>
-              <th className="px-4 py-3 text-sm font-black text-slate-600">Title</th>
-              <th className="px-4 py-3 text-sm font-black text-slate-600">Amount</th>
-              <th className="px-4 py-3 text-sm font-black text-slate-600">Date</th>
-              <th className="px-4 py-3 text-sm font-black text-slate-600">Method</th>
-              <th className="px-4 py-3 text-sm font-black text-slate-600">Note</th>
-              <th className="px-4 py-3 text-sm font-black text-slate-600">Action</th>
-            </tr>
-          </thead>
-
-          <tbody className="divide-y divide-slate-200 bg-white">
-            {incomes.map((income) => (
-              <tr key={income.id} className="hover:bg-slate-50">
-                <td className="px-4 py-4 font-bold text-slate-950">
-                  {income.title}
-                </td>
-                <td className="px-4 py-4 font-black text-emerald-600">
-                  ৳ {Number(income.amount).toLocaleString()}
-                </td>
-                <td className="px-4 py-4 text-slate-600">
-                  {income.income_date}
-                </td>
-                <td className="px-4 py-4 text-slate-600">
-                  {income.payment_method}
-                </td>
-                <td className="px-4 py-4 text-slate-500">
-                  {income.note || '-'}
-                </td>
-                <td className="px-4 py-4">
-  <div className="flex gap-2">
-    <button
-      onClick={() => handleEditIncome(income)}
-      className="rounded-xl bg-slate-100 px-3 py-2 text-sm font-black text-slate-700 transition hover:bg-slate-200"
-    >
-      Edit
-    </button>
-
-    <button
-      onClick={() => handleDeleteIncome(income.id)}
-      className="rounded-xl bg-red-50 px-3 py-2 text-sm font-black text-red-600 transition hover:bg-red-100"
-    >
-      Delete
-    </button>
-  </div>
-</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  )}
-</div>
+            {fetching ? (
+              <div className="space-y-2">
+                {[0, 1, 2].map((i) => <div key={i} className="h-14 animate-pulse rounded-lg bg-slate-100" />)}
+              </div>
+            ) : incomes.length === 0 ? (
+              <div className="grid place-items-center gap-2 rounded-lg bg-slate-50 py-12 text-center">
+                <TrendingUp size={28} className="text-slate-300" />
+                <p className="text-sm text-slate-500">এখনো কোনো income নেই। বাঁদিক থেকে যোগ করুন।</p>
+              </div>
+            ) : (
+              <div className="divide-y divide-slate-100">
+                {incomes.map((income) => (
+                  <div key={income.id} className="flex items-center gap-3 py-3">
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium text-slate-900">{income.title}</p>
+                      <p className="text-xs text-slate-500">
+                        {income.income_date} · {income.payment_method}
+                        {income.note ? ` · ${income.note}` : ''}
+                      </p>
+                    </div>
+                    <p className="shrink-0 text-sm font-semibold tabular-nums text-emerald-600">
+                      ৳{Number(income.amount).toLocaleString()}
+                    </p>
+                    <div className="flex shrink-0 gap-1">
+                      <button onClick={() => handleEditIncome(income)} title="Edit" className="grid h-8 w-8 place-items-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-brand-600">
+                        <Pencil size={15} />
+                      </button>
+                      <button onClick={() => handleDeleteIncome(income.id)} title="Delete" className="grid h-8 w-8 place-items-center rounded-lg text-slate-500 transition hover:bg-red-50 hover:text-red-600">
+                        <Trash2 size={15} />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
-      </div>
       </main>
     </div>
   )

@@ -2,42 +2,28 @@ import { useEffect, useState } from 'react'
 import AppHeader from '../components/AppHeader'
 import StatCard from '../components/StatCard'
 import { supabase } from '../lib/supabase'
+import { TrendingUp, TrendingDown, Scale, RotateCcw } from 'lucide-react'
 
 export default function Reports() {
   const [loading, setLoading] = useState(true)
   const [incomes, setIncomes] = useState([])
   const [expenses, setExpenses] = useState([])
-
-  const [filters, setFilters] = useState({
-    startDate: '',
-    endDate: '',
-  })
+  const [filters, setFilters] = useState({ startDate: '', endDate: '' })
 
   function handleChange(e) {
-    setFilters({
-      ...filters,
-      [e.target.name]: e.target.value,
-    })
+    setFilters({ ...filters, [e.target.name]: e.target.value })
   }
 
   async function fetchReports() {
     setLoading(true)
 
-    let incomeQuery = supabase
-      .from('incomes')
-      .select('*')
-      .order('income_date', { ascending: false })
-
-    let expenseQuery = supabase
-      .from('expenses')
-      .select('*')
-      .order('expense_date', { ascending: false })
+    let incomeQuery = supabase.from('incomes').select('*').order('income_date', { ascending: false })
+    let expenseQuery = supabase.from('expenses').select('*').order('expense_date', { ascending: false })
 
     if (filters.startDate) {
       incomeQuery = incomeQuery.gte('income_date', filters.startDate)
       expenseQuery = expenseQuery.gte('expense_date', filters.startDate)
     }
-
     if (filters.endDate) {
       incomeQuery = incomeQuery.lte('income_date', filters.endDate)
       expenseQuery = expenseQuery.lte('expense_date', filters.endDate)
@@ -55,194 +41,96 @@ export default function Reports() {
     fetchReports()
   }, [])
 
-  const totalIncome = incomes.reduce(
-    (sum, item) => sum + Number(item.amount || 0),
-    0
-  )
-
-  const totalExpense = expenses.reduce(
-    (sum, item) => sum + Number(item.amount || 0),
-    0
-  )
-
+  const totalIncome = incomes.reduce((sum, item) => sum + Number(item.amount || 0), 0)
+  const totalExpense = expenses.reduce((sum, item) => sum + Number(item.amount || 0), 0)
   const netBalance = totalIncome - totalExpense
 
+  function resetFilter() {
+    setFilters({ startDate: '', endDate: '' })
+    setTimeout(fetchReports, 0)
+  }
+
   return (
-    <div className="min-h-screen bg-slate-100">
+    <div className="min-h-screen bg-[var(--bg)]">
       <AppHeader />
 
-      <main className="p-4 md:p-6">
-        <div className="mx-auto max-w-7xl">
-          <div className="mb-6 rounded-[32px] bg-slate-950 p-6 text-white shadow-xl md:p-8">
-            <p className="text-sm font-bold text-emerald-300">
-              Reports & Analytics
-            </p>
+      <main className="mx-auto max-w-6xl px-4 py-6 md:px-6">
+        <div className="mb-6">
+          <h1 className="text-xl font-bold tracking-tight text-slate-900">Reports</h1>
+          <p className="text-sm text-slate-500">নির্দিষ্ট সময়ের আয়-ব্যয় বিশ্লেষণ</p>
+        </div>
 
-            <h1 className="mt-3 text-3xl font-black md:text-5xl">
-              হিসাবের রিপোর্ট দেখুন
-            </h1>
-
-            <p className="mt-3 text-slate-300">
-              নির্দিষ্ট সময়ের income, expense এবং net balance দেখুন।
-            </p>
-          </div>
-
-          <div className="mb-6 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-            <h2 className="text-xl font-black text-slate-950">
-              Date Filter
-            </h2>
-
-            <div className="mt-5 grid gap-4 md:grid-cols-3">
-              <div>
-                <label className="text-sm font-black text-slate-700">
-                  Start Date
-                </label>
-                <input
-                  name="startDate"
-                  type="date"
-                  value={filters.startDate}
-                  onChange={handleChange}
-                  className="mt-2 w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none transition focus:border-slate-950"
-                />
-              </div>
-
-              <div>
-                <label className="text-sm font-black text-slate-700">
-                  End Date
-                </label>
-                <input
-                  name="endDate"
-                  type="date"
-                  value={filters.endDate}
-                  onChange={handleChange}
-                  className="mt-2 w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none transition focus:border-slate-950"
-                />
-              </div>
-
-              <div className="flex items-end">
-                <button
-                  onClick={fetchReports}
-                  className="w-full rounded-2xl bg-slate-950 px-5 py-3 font-black text-white transition hover:bg-slate-800"
-                >
-                  Apply Filter
-                </button>
-              </div>
+        {/* Filter */}
+        <div className="card mb-6">
+          <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto_auto] sm:items-end">
+            <div>
+              <label className="field-label">Start date</label>
+              <input name="startDate" type="date" value={filters.startDate} onChange={handleChange} className="input" />
             </div>
-
-            <button
-              onClick={() => {
-                setFilters({
-                  startDate: '',
-                  endDate: '',
-                })
-
-                setTimeout(fetchReports, 0)
-              }}
-              className="mt-4 rounded-2xl border border-slate-200 px-5 py-3 text-sm font-black text-slate-700 transition hover:bg-slate-100"
-            >
-              Reset Filter
+            <div>
+              <label className="field-label">End date</label>
+              <input name="endDate" type="date" value={filters.endDate} onChange={handleChange} className="input" />
+            </div>
+            <button onClick={fetchReports} className="btn-primary">Apply</button>
+            <button onClick={resetFilter} className="btn-secondary">
+              <RotateCcw size={15} /> Reset
             </button>
           </div>
-
-          {loading ? (
-            <div className="rounded-3xl bg-white p-8 text-slate-500 shadow-sm">
-              Report loading...
-            </div>
-          ) : (
-            <>
-              <div className="grid gap-4 md:grid-cols-3">
-                <StatCard
-                  title="Filtered Income"
-                  value={totalIncome}
-                  subtitle="Selected date range-এর income"
-                />
-
-                <StatCard
-                  title="Filtered Expense"
-                  value={totalExpense}
-                  subtitle="Selected date range-এর expense"
-                />
-
-                <StatCard
-                  title="Filtered Balance"
-                  value={netBalance}
-                  subtitle="Income - Expense"
-                />
-              </div>
-
-              <div className="mt-6 grid gap-4 lg:grid-cols-2">
-                <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-                  <h2 className="text-xl font-black text-slate-950">
-                    Income Records
-                  </h2>
-
-                  <div className="mt-5 space-y-3">
-                    {incomes.length === 0 ? (
-                      <p className="rounded-2xl bg-slate-50 p-4 text-slate-500">
-                        এই filter-এ কোনো income পাওয়া যায়নি।
-                      </p>
-                    ) : (
-                      incomes.map((income) => (
-                        <div
-                          key={income.id}
-                          className="flex items-center justify-between rounded-2xl bg-slate-50 p-4"
-                        >
-                          <div>
-                            <p className="font-black text-slate-950">
-                              {income.title}
-                            </p>
-                            <p className="text-sm text-slate-500">
-                              {income.income_date} · {income.payment_method}
-                            </p>
-                          </div>
-
-                          <p className="font-black text-emerald-600">
-                            ৳ {Number(income.amount).toLocaleString()}
-                          </p>
-                        </div>
-                      ))
-                    )}
-                  </div>
-                </div>
-
-                <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-                  <h2 className="text-xl font-black text-slate-950">
-                    Expense Records
-                  </h2>
-
-                  <div className="mt-5 space-y-3">
-                    {expenses.length === 0 ? (
-                      <p className="rounded-2xl bg-slate-50 p-4 text-slate-500">
-                        এই filter-এ কোনো expense পাওয়া যায়নি।
-                      </p>
-                    ) : (
-                      expenses.map((expense) => (
-                        <div
-                          key={expense.id}
-                          className="flex items-center justify-between rounded-2xl bg-slate-50 p-4"
-                        >
-                          <div>
-                            <p className="font-black text-slate-950">
-                              {expense.title}
-                            </p>
-                            <p className="text-sm text-slate-500">
-                              {expense.expense_date} · {expense.payment_method}
-                            </p>
-                          </div>
-
-                          <p className="font-black text-red-600">
-                            ৳ {Number(expense.amount).toLocaleString()}
-                          </p>
-                        </div>
-                      ))
-                    )}
-                  </div>
-                </div>
-              </div>
-            </>
-          )}
         </div>
+
+        {loading ? (
+          <div className="grid gap-4 md:grid-cols-3">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="card">
+                <div className="h-4 w-24 animate-pulse rounded bg-slate-100" />
+                <div className="mt-4 h-7 w-32 animate-pulse rounded bg-slate-100" />
+              </div>
+            ))}
+          </div>
+        ) : (
+          <>
+            <div className="grid gap-4 md:grid-cols-3">
+              <StatCard title="Income" value={totalIncome} subtitle="নির্বাচিত সময়ের আয়" icon={TrendingUp} tone="green" />
+              <StatCard title="Expense" value={totalExpense} subtitle="নির্বাচিত সময়ের খরচ" icon={TrendingDown} tone="red" />
+              <StatCard title="Balance" value={netBalance} subtitle="Income − Expense" icon={Scale} tone="brand" />
+            </div>
+
+            <div className="mt-6 grid gap-4 lg:grid-cols-2">
+              <RecordCard title="Income records" items={incomes} dateKey="income_date" tone="green" empty="এই range-এ কোনো income নেই।" />
+              <RecordCard title="Expense records" items={expenses} dateKey="expense_date" tone="red" empty="এই range-এ কোনো খরচ নেই।" />
+            </div>
+          </>
+        )}
       </main>
+    </div>
+  )
+}
+
+function RecordCard({ title, items, dateKey, tone, empty }) {
+  const amountColor = tone === 'green' ? 'text-emerald-600' : 'text-red-600'
+  return (
+    <div className="card">
+      <div className="mb-3 flex items-center justify-between">
+        <h2 className="text-base font-semibold text-slate-900">{title}</h2>
+        <span className="text-xs text-slate-500">{items.length} টি</span>
+      </div>
+      {items.length === 0 ? (
+        <p className="rounded-lg bg-slate-50 p-4 text-sm text-slate-500">{empty}</p>
+      ) : (
+        <div className="max-h-[420px] divide-y divide-slate-100 overflow-y-auto">
+          {items.map((item) => (
+            <div key={item.id} className="flex items-center justify-between gap-3 py-2.5">
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium text-slate-900">{item.title}</p>
+                <p className="text-xs text-slate-500">{item[dateKey]} · {item.payment_method}</p>
+              </div>
+              <p className={`shrink-0 text-sm font-semibold tabular-nums ${amountColor}`}>
+                ৳{Number(item.amount).toLocaleString()}
+              </p>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   )
 }
