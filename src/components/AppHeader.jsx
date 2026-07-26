@@ -1,88 +1,64 @@
 import { Link, NavLink } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
+import {
+  LayoutDashboard,
+  TrendingUp,
+  TrendingDown,
+  BarChart3,
+  LogOut,
+  Wallet,
+} from 'lucide-react'
+
+const navItems = [
+  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { to: '/income', label: 'Income', icon: TrendingUp },
+  { to: '/expenses', label: 'Expenses', icon: TrendingDown },
+  { to: '/reports', label: 'Reports', icon: BarChart3 },
+]
 
 export default function AppHeader() {
   const { user, signOut } = useAuth()
 
-  async function handleLogout() {
-    await signOut()
-  }
-
   return (
-    <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/90 backdrop-blur">
-      <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-4 md:flex-row md:items-center md:justify-between md:px-6">
-        <Link to="/dashboard" className="flex items-center gap-3">
-          <div className="grid h-11 w-11 place-items-center rounded-2xl bg-slate-950 text-lg font-black text-white">
-            H
+    <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/80 backdrop-blur-md">
+      <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-3 md:flex-row md:items-center md:justify-between md:px-6">
+        <Link to="/dashboard" className="flex items-center gap-2.5">
+          <div className="grid h-9 w-9 place-items-center rounded-lg bg-brand-600 text-white">
+            <Wallet size={18} strokeWidth={2.25} />
           </div>
-
-          <div>
-            <h1 className="text-xl font-black leading-none text-slate-950">
+          <div className="leading-tight">
+            <h1 className="text-base font-semibold tracking-tight text-slate-900">
               HisabPro
             </h1>
-            <p className="mt-1 text-xs font-semibold text-slate-500">
-              {user?.email}
-            </p>
+            <p className="text-xs text-slate-500">{user?.email}</p>
           </div>
         </Link>
 
-        <nav className="grid grid-cols-2 gap-2 sm:grid-cols-4 md:flex md:items-center">          <NavLink
-            to="/dashboard"
-            className={({ isActive }) =>
-              `rounded-2xl px-4 py-3 text-center text-sm font-black transition ${
-                isActive
-                  ? 'bg-slate-950 text-white'
-                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-              }`
-            }
-          >
-            Dashboard
-          </NavLink>
-
-          <NavLink
-            to="/income"
-            className={({ isActive }) =>
-              `rounded-2xl px-4 py-3 text-center text-sm font-black transition ${
-                isActive
-                  ? 'bg-emerald-600 text-white'
-                  : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
-              }`
-            }
-          >
-            Income
-          </NavLink>
-
-          <NavLink
-            to="/expenses"
-            className={({ isActive }) =>
-              `rounded-2xl px-4 py-3 text-center text-sm font-black transition ${
-                isActive
-                  ? 'bg-red-700 text-white'
-                  : 'bg-red-50 text-red-700 hover:bg-red-100'
-              }`
-            }
-          >
-            Expenses
-          </NavLink>
-
-          <NavLink
-  to="/reports"
-  className={({ isActive }) =>
-    `rounded-2xl px-4 py-3 text-center text-sm font-black transition ${
-      isActive
-        ? 'bg-indigo-600 text-white'
-        : 'bg-indigo-50 text-indigo-700 hover:bg-indigo-100'
-    }`
-  }
->
-  Reports
-</NavLink>
+        <nav className="flex items-center gap-1 overflow-x-auto">
+          {navItems.map(({ to, label, icon: Icon }) => (
+            <NavLink
+              key={to}
+              to={to}
+              className={({ isActive }) =>
+                `inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition ${
+                  isActive
+                    ? 'bg-brand-600 text-white'
+                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                }`
+              }
+            >
+              <Icon size={16} />
+              {label}
+            </NavLink>
+          ))}
 
           <button
-            onClick={handleLogout}
-            className="col-span-2 sm:col-span-1 rounded-2xl border border-slate-200 px-4 py-3 text-sm font-black text-slate-700 transition hover:bg-slate-100 md:col-span-1"
+            onClick={signOut}
+            title="Logout"
+            className="ml-1 inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-50 hover:text-red-600"
           >
-            Logout
+            <LogOut size={16} />
+            <span className="hidden sm:inline">Logout</span>
           </button>
         </nav>
       </div>

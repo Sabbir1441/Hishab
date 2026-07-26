@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
+import { Wallet, User, Briefcase, Mail, Lock, AlertCircle, CheckCircle2 } from 'lucide-react'
 
 export default function Register() {
   const navigate = useNavigate()
@@ -9,19 +10,10 @@ export default function Register() {
   const [loading, setLoading] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
   const [successMessage, setSuccessMessage] = useState('')
-
-  const [form, setForm] = useState({
-    fullName: '',
-    businessName: '',
-    email: '',
-    password: '',
-  })
+  const [form, setForm] = useState({ fullName: '', businessName: '', email: '', password: '' })
 
   function handleChange(e) {
-    setForm({
-      ...form,
-      [e.target.name]: e.target.value,
-    })
+    setForm({ ...form, [e.target.name]: e.target.value })
   }
 
   async function handleSubmit(e) {
@@ -29,7 +21,6 @@ export default function Register() {
     setLoading(true)
     setErrorMessage('')
     setSuccessMessage('')
-
     try {
       await signUp({
         fullName: form.fullName,
@@ -37,12 +28,8 @@ export default function Register() {
         email: form.email,
         password: form.password,
       })
-
-      setSuccessMessage('Account তৈরি হয়েছে। এখন login করুন।')
-
-      setTimeout(() => {
-        navigate('/login')
-      }, 1200)
+      setSuccessMessage('Account তৈরি হয়েছে। এখন login করুন।')
+      setTimeout(() => navigate('/login'), 1200)
     } catch (error) {
       setErrorMessage(error.message)
     } finally {
@@ -51,104 +38,75 @@ export default function Register() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 px-4 py-10 text-white">
-      <div className="mx-auto grid min-h-[calc(100vh-80px)] max-w-6xl items-center gap-10 lg:grid-cols-2">
-        <div>
-          <div className="inline-flex rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-emerald-300">
-            Create your finance workspace
+    <div className="grid min-h-screen place-items-center bg-[var(--bg)] px-4 py-10">
+      <div className="w-full max-w-md">
+        <div className="mb-6 flex flex-col items-center text-center">
+          <div className="grid h-12 w-12 place-items-center rounded-xl bg-brand-600 text-white shadow-sm">
+            <Wallet size={22} strokeWidth={2.25} />
           </div>
-
-          <h1 className="mt-6 text-4xl font-black leading-tight md:text-6xl">
-            নিজের হিসাব নিজেই smart ভাবে রাখুন
+          <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900">
+            Create your account
           </h1>
-
-          <p className="mt-5 max-w-xl text-lg leading-8 text-slate-300">
-            Business বা personal আয়-ব্যয়, profit/loss এবং monthly report—সবকিছু এক account-এ।
+          <p className="mt-1 text-sm text-slate-500">
+            নিজের হিসাব smart ভাবে রাখা শুরু করুন
           </p>
         </div>
 
-        <div className="rounded-[32px] border border-white/10 bg-white p-6 text-slate-950 shadow-2xl md:p-8">
-          <h2 className="text-3xl font-black">Register</h2>
-          <p className="mt-2 text-slate-500">
-            নতুন account তৈরি করুন।
-          </p>
-
+        <div className="card p-6">
           {errorMessage && (
-            <div className="mt-5 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-600">
-              {errorMessage}
+            <div className="mb-4 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-600">
+              <AlertCircle size={16} className="mt-0.5 shrink-0" />
+              <span>{errorMessage}</span>
             </div>
           )}
-
           {successMessage && (
-            <div className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700">
-              {successMessage}
+            <div className="mb-4 flex items-start gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-sm text-emerald-700">
+              <CheckCircle2 size={16} className="mt-0.5 shrink-0" />
+              <span>{successMessage}</span>
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="text-sm font-bold">Full Name</label>
-              <input
-                name="fullName"
-                type="text"
-                required
-                value={form.fullName}
-                onChange={handleChange}
-                placeholder="আপনার নাম"
-                className="mt-2 w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none transition focus:border-slate-950"
-              />
+              <label className="field-label">Full Name</label>
+              <div className="relative">
+                <User size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <input name="fullName" type="text" required value={form.fullName} onChange={handleChange} placeholder="আপনার নাম" className="input pl-9" />
+              </div>
             </div>
 
             <div>
-              <label className="text-sm font-bold">Business Name</label>
-              <input
-                name="businessName"
-                type="text"
-                value={form.businessName}
-                onChange={handleChange}
-                placeholder="যেমন: ShopWay"
-                className="mt-2 w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none transition focus:border-slate-950"
-              />
+              <label className="field-label">Business Name <span className="text-slate-400">(optional)</span></label>
+              <div className="relative">
+                <Briefcase size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <input name="businessName" type="text" value={form.businessName} onChange={handleChange} placeholder="যেমন: ShopWay" className="input pl-9" />
+              </div>
             </div>
 
             <div>
-              <label className="text-sm font-bold">Email</label>
-              <input
-                name="email"
-                type="email"
-                required
-                value={form.email}
-                onChange={handleChange}
-                placeholder="you@example.com"
-                className="mt-2 w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none transition focus:border-slate-950"
-              />
+              <label className="field-label">Email</label>
+              <div className="relative">
+                <Mail size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <input name="email" type="email" required value={form.email} onChange={handleChange} placeholder="you@example.com" className="input pl-9" />
+              </div>
             </div>
 
             <div>
-              <label className="text-sm font-bold">Password</label>
-              <input
-                name="password"
-                type="password"
-                required
-                minLength={6}
-                value={form.password}
-                onChange={handleChange}
-                placeholder="কমপক্ষে ৬ অক্ষর"
-                className="mt-2 w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none transition focus:border-slate-950"
-              />
+              <label className="field-label">Password</label>
+              <div className="relative">
+                <Lock size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <input name="password" type="password" required minLength={6} value={form.password} onChange={handleChange} placeholder="কমপক্ষে ৬ অক্ষর" className="input pl-9" />
+              </div>
             </div>
 
-            <button
-              disabled={loading}
-              className="w-full rounded-2xl bg-slate-950 px-5 py-3 font-black text-white transition hover:-translate-y-0.5 hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
-            >
+            <button disabled={loading} className="btn-primary w-full">
               {loading ? 'Creating account...' : 'Create Account'}
             </button>
           </form>
 
-          <p className="mt-6 text-center text-sm text-slate-500">
-            Account আছে?{' '}
-            <Link to="/login" className="font-black text-slate-950">
+          <p className="mt-5 text-center text-sm text-slate-500">
+            অ্যাকাউন্ট আছে?{' '}
+            <Link to="/login" className="font-semibold text-brand-600 hover:text-brand-700">
               Login করুন
             </Link>
           </p>
