@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { useAuth } from '../contexts/AuthContext'
 import { supabase } from '../lib/supabase'
+import { openDatePicker } from '../lib/openDatePicker'
 import AppHeader from '../components/AppHeader'
 import { TrendingUp, Pencil, Trash2, RefreshCw, X } from 'lucide-react'
 
@@ -143,7 +144,7 @@ export default function Income() {
               </div>
               <div>
                 <label className="field-label">Date</label>
-                <input name="income_date" type="date" required value={form.income_date} onChange={handleChange} className="input" />
+                <input name="income_date" type="date" required value={form.income_date} onChange={handleChange} onClick={openDatePicker} className="input cursor-pointer" />
               </div>
               <div>
                 <label className="field-label">Payment method</label>

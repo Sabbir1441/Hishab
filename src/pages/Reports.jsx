@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { openDatePicker } from '../lib/openDatePicker'
 import AppHeader from '../components/AppHeader'
 import StatCard from '../components/StatCard'
 import { supabase } from '../lib/supabase'
@@ -65,11 +66,11 @@ export default function Reports() {
           <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto_auto] sm:items-end">
             <div>
               <label className="field-label">Start date</label>
-              <input name="startDate" type="date" value={filters.startDate} onChange={handleChange} className="input" />
+              <input name="startDate" type="date" value={filters.startDate} onChange={handleChange} onClick={openDatePicker} className="input cursor-pointer" />
             </div>
             <div>
               <label className="field-label">End date</label>
-              <input name="endDate" type="date" value={filters.endDate} onChange={handleChange} className="input" />
+              <input name="endDate" type="date" value={filters.endDate} onChange={handleChange} onClick={openDatePicker} className="input cursor-pointer" />
             </div>
             <button onClick={fetchReports} className="btn-primary">Apply</button>
             <button onClick={resetFilter} className="btn-secondary">
