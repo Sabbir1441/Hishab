@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { useAuth } from '../contexts/AuthContext'
 import { supabase } from '../lib/supabase'
+import { todayLocal } from '../lib/todayLocal'
 import { openDatePicker } from '../lib/openDatePicker'
 import AppHeader from '../components/AppHeader'
 import { TrendingUp, Pencil, Trash2, RefreshCw, X } from 'lucide-react'
@@ -9,7 +10,7 @@ import { TrendingUp, Pencil, Trash2, RefreshCw, X } from 'lucide-react'
 const emptyForm = () => ({
   title: '',
   amount: '',
-  income_date: new Date().toISOString().slice(0, 10),
+  income_date: todayLocal(),
   payment_method: 'Cash',
   note: '',
 })
